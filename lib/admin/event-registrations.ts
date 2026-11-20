@@ -1,5 +1,4 @@
-import type { EventRegistrationRow } from "@/lib/admin/types";
-import type { EventRow } from "@/lib/admin/types";
+import type { EventRegistrationRow, EventRow } from "@/lib/admin/types";
 import { participantSummaryLines } from "@/lib/events/participant-summary";
 
 export const eventRegistrationStatusLabels = {
@@ -65,5 +64,37 @@ export function getEventRegistrationCounts(registrations: EventRegistrationRow[]
     new: registrations.filter((row) => row.status === "new").length,
     confirmed: registrations.filter((row) => row.status === "confirmed").length,
     cancelled: registrations.filter((row) => row.status === "cancelled").length,
+  };
+}
+
+export function groupEventRegistrations(
+  rows: EventRegistrationRow[],
+  events: Pick<EventRow, "id" | "title" | "starts_at" | "ends_at">[],
+  now: number,
+) {
+  const eventsById = new Map(events.map((event) => [event.id, event]));
+  const rowsByEvent = new Map<string, EventRegistrationRow[]>();
+  for (const row of rows) {
+    const eventRows = rowsByEvent.get(row.event_id) ?? [];
+    eventRows.push(row);
+    rowsByEvent.set(row.event_id, eventRows);
+  }
+
+  const groups = [...rowsByEvent].map(([id, eventRows]) => ({
+    id,
+    event: eventsById.get(id),
+    rows: eventRows,
+  }));
+  const startsAt = (group: (typeof groups)[number]) => Date.parse(group.event?.starts_at ?? "");
+  const endsAt = (group: (typeof groups)[number]) => {
+    const end = Date.parse(group.event?.ends_at ?? "");
+    return Number.isFinite(end) ? end : startsAt(group);
+  };
+  return {
+    upcoming: groups.filter((group) => endsAt(group) >= now)
+      .sort((a, b) => (startsAt(a) || endsAt(a)) - (startsAt(b) || endsAt(b))),
+    past: groups.filter((group) => endsAt(group) < now)
+      .sort((a, b) => (startsAt(b) || endsAt(b)) - (startsAt(a) || endsAt(a))),
+    undated: groups.filter((group) => !Number.isFinite(endsAt(group))),
   };
 }

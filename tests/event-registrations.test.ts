@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { EventRegistrationRow } from "@/lib/admin/types";
-import { filterEventRegistrations, getEventRegistrationCounts } from "@/lib/admin/event-registrations";
+import { filterEventRegistrations, getEventRegistrationCounts, groupEventRegistrations } from "@/lib/admin/event-registrations";
 import { updateEventRegistrationStatus } from "@/app/admin/event-registration-actions";
 
 const base: EventRegistrationRow = {
@@ -34,4 +34,22 @@ test("invalid status returns an inline failure without redirect", async () => {
   const result = await updateEventRegistrationStatus(form);
   assert.equal(result.ok, false);
   assert.match(result.message, /Невалиден статус/);
+});
+
+test("workshops with the same title stay separate and are sorted by session date", () => {
+  const events = [
+    { id: "later", title: "Работилница", starts_at: "2026-11-22T10:00:00Z", ends_at: null },
+    { id: "past", title: "Работилница", starts_at: "2026-11-15T10:00:00Z", ends_at: "2026-11-15T12:00:00Z" },
+    { id: "in-progress", title: "Работилница", starts_at: "2026-11-16T10:00:00Z", ends_at: "2026-11-16T12:00:00Z" },
+    { id: "past-no-end", title: "Работилница", starts_at: "2026-11-14T10:00:00Z", ends_at: null },
+    { id: "undated", title: "Работилница", starts_at: null, ends_at: null },
+  ];
+  const registrations = [...events.map(({ id }) => id), "missing"].map((id) => ({
+    ...base, id: "registration-" + id, event_id: id,
+  }));
+  const groups = groupEventRegistrations(registrations, events, Date.parse("2026-11-16T11:00:00Z"));
+  assert.deepEqual(groups.upcoming.map(({ id }) => id), ["in-progress", "later"]);
+  assert.deepEqual(groups.past.map(({ id }) => id), ["past", "past-no-end"]);
+  assert.deepEqual(groups.undated.map(({ id }) => id), ["undated", "missing"]);
+  assert.equal(groups.upcoming[1].rows[0].id, "registration-later");
 });

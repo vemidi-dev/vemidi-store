@@ -837,6 +837,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   events={(result.data ?? []) as import("@/lib/admin/types").EventRow[]}
                   registrations={(registrationsResult.data ?? []) as import("@/lib/admin/types").EventRegistrationRow[]}
                   error={registrationsResult.error}
+                  now={Date.now()}
                 />} />
             )}
           </div>
