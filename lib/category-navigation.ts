@@ -15,6 +15,7 @@ export type HeaderNavDropdownItem = {
   name: string;
   href: string;
   isChild: boolean;
+  parentId?: string | null;
 };
 
 export function buildProductCategoryNavItems(
@@ -29,6 +30,7 @@ export function buildProductCategoryNavItems(
     name: category.name,
     href: getCategoryPath(category.slug),
     isChild: category.parent_id !== null,
+    parentId: category.parent_id,
   }));
 }
 
@@ -62,6 +64,7 @@ export function buildMaterialCategoryNavItems(
     name: category.name,
     href: getMaterialPath(category.slug),
     isChild: category.parent_id !== null,
+    parentId: category.parent_id,
   }));
 }
 

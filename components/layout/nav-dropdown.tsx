@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CategoryNavItems } from "@/components/layout/category-nav-items";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { HeaderNavDropdownItem } from "@/lib/category-navigation";
@@ -149,20 +150,15 @@ export function NavDropdown({
               >
                 {indexLabel}
               </Link>
-              {items.length > 0 ? (
+              {open && items.length > 0 ? (
                 <ul className="mt-1 border-t border-boutique-line/60 pt-1">
-                  {items.map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        href={item.href}
-                        role="menuitem"
-                        className={`${dropdownLinkClass} ${item.isChild ? "pl-6 text-boutique-muted" : ""}`}
-                        onClick={handleNavigate}
-                      >
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
+                  <CategoryNavItems
+                    items={items}
+                    linkClassName={dropdownLinkClass}
+                    childLinkClassName={dropdownLinkClass + " text-boutique-muted"}
+                    menuItems
+                    onNavigate={handleNavigate}
+                  />
                 </ul>
               ) : null}
             </div>
