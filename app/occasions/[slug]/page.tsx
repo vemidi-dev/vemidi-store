@@ -6,6 +6,9 @@ import {
   CategoryIntroSection,
   CategorySeoBodySection,
 } from "@/components/category/category-page-text-blocks";
+import { CategoryDiscoverySection } from "@/components/category/category-discovery-section";
+import { getCategoryFamilySlugs, getChildCategories } from "@/lib/category-hierarchy";
+import { filterStorefrontVisibleCategories } from "@/lib/category-visibility";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContextFilter } from "@/components/catalog/context-filter";
 import { PageContainer } from "@/components/layout/page-container";
@@ -81,9 +84,11 @@ export default async function OccasionPage({
     notFound();
   }
 
-  const occasionProducts = products.filter((product) =>
-    product.categorySlugs.includes(occasion.slug),
-  );
+  const visibleCategories = filterStorefrontVisibleCategories(categories);
+  const parent = visibleCategories.find(category => category.id === occasion.parent_id);
+  const children = getChildCategories(visibleCategories, occasion.id);
+  const familySlugs = new Set(getCategoryFamilySlugs(visibleCategories, occasion));
+  const occasionProducts = products.filter(product => product.categorySlugs.some(slug => familySlugs.has(slug)));
   const productOptions = getProductCategoryFilterOptions(
     categories,
     occasionProducts,
@@ -107,12 +112,12 @@ export default async function OccasionPage({
   const listingHeading = resolveCategoryListingHeading(occasion);
   const introText = resolveCategoryIntroText(occasion);
   const seoBody = resolveCategorySeoBody(occasion);
-  const heroImage = resolveCategoryCoverImage(occasion);
+  const heroImage = resolveCategoryCoverImage(occasion, parent);
   const siteUrl = getSiteUrl();
   const faceted = hasContextFilterParams(query);
   const productCategorySlugs = getProductCategorySlugs(products);
   const breadcrumbSchema = buildBreadcrumbListSchema(
-    buildOccasionBreadcrumbItems(occasion),
+    buildOccasionBreadcrumbItems(occasion, visibleCategories),
     siteUrl,
   );
   const collectionProducts = toCollectionSchemaProducts(occasionProducts);
@@ -154,6 +159,10 @@ export default async function OccasionPage({
             <Link href={OCCASION_INDEX_PATH} className="transition hover:underline">
               По повод
             </Link>
+            {parent ? (<>
+              <span className="px-2" aria-hidden>›</span>
+              <Link href={getOccasionPath(parent.slug)} className="transition hover:underline">{parent.name}</Link>
+            </>) : null}
           </>
         }
         title={occasion.name}
@@ -164,6 +173,7 @@ export default async function OccasionPage({
       />
 
       {introText ? <CategoryIntroSection text={introText} /> : null}
+      <CategoryDiscoverySection subcategories={children} relatedCategories={[]} />
 
       <section className="bg-white py-10 md:py-14">
         <PageContainer>

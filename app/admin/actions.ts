@@ -146,10 +146,6 @@ function isCategoryType(value: string): value is (typeof CATEGORY_TYPES)[number]
   return CATEGORY_TYPES.includes(value as (typeof CATEGORY_TYPES)[number]);
 }
 
-function categoryTypeAllowsParent(categoryType: string) {
-  return categoryType === "product" || categoryType === "material";
-}
-
 function redirectWith(
   kind: "success" | "error",
   message: string,
@@ -1898,9 +1894,6 @@ export async function createCategory(formData: FormData): Promise<{ href: string
     return categoryActionHref("error", categoryContentError);
   }
 
-  if (parentId && !categoryTypeAllowsParent(categoryType)) {
-    return categoryActionHref("error", "Само продуктовите категории могат да имат подкатегории.");
-  }
 
   if (parentId) {
     const { data: parentCategory, error: parentError } = await supabase
@@ -2067,9 +2060,6 @@ export async function updateCategory(formData: FormData): Promise<{ href: string
 
   if (parentId === id) {
     return categoryActionHref("error", "Категорията не може да бъде собствена подкатегория.");
-  }
-  if (parentId && !categoryTypeAllowsParent(categoryType)) {
-    return categoryActionHref("error", "Само продуктовите категории могат да имат подкатегории.");
   }
   if (parentId) {
     const { data: parentCategory, error: parentError } = await supabase

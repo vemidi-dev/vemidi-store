@@ -127,6 +127,7 @@ export default async function CategoryPage({
     categoryProducts,
     activeOccasion,
     occasionOptions,
+    categories,
   );
   const description = resolveCategoryHeroDescription(
     category,

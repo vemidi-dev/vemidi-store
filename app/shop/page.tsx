@@ -105,11 +105,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       id: category.slug,
       label: getCategoryDisplayLabel(categories, category),
     }));
-  const occasionFilters: FilterValue[] = visibleCategories
-    .filter((category) => category.category_type === "occasion")
-    .map((category) => ({
+  const occasionFilters: FilterValue[] = sortCategoriesForDisplay(
+    visibleCategories.filter(category => category.category_type === "occasion"),
+  ).map(category => ({
     id: category.slug,
-    label: category.name,
+    label: getCategoryDisplayLabel(visibleCategories, category),
   }));
   const legacyCategoryType = visibleCategories.find(
     (category) => category.slug === legacyCategory,
@@ -130,6 +130,12 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       ? getCategoryFamilySlugs(categories, selectedProductCategory)
       : [],
   );
+  const selectedOccasion = visibleCategories.find(category =>
+    category.category_type === "occasion" && category.slug === activeOccasion,
+  );
+  const activeOccasionSlugs = new Set(
+    selectedOccasion ? getCategoryFamilySlugs(visibleCategories, selectedOccasion) : [activeOccasion],
+  );
   const priceFilters: FilterValue[] = [
     { id: "under-20", label: "До 20 EUR" },
     { id: "20-40", label: "20-40 EUR" },
@@ -148,7 +154,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         )
       : true;
     const matchesOccasion = activeOccasion
-      ? product.categorySlugs.includes(activeOccasion)
+      ? product.categorySlugs.some(slug => activeOccasionSlugs.has(slug))
       : true;
     const matchesPersonalization = personalizationOnly ? Boolean(product.customizable) : true;
     const matchesPromotions = promotionsOnly ? isProductOnPromotion(product) : true;

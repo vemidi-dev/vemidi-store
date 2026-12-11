@@ -1,3 +1,4 @@
+import { CategoryHierarchyFields } from "@/components/admin/category-hierarchy-fields";
 import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { CategoryContentSeoFields } from "@/components/admin/category-content-seo-fields";
 import { CategoryManagementView } from "@/components/admin/category-management-view";
@@ -29,14 +30,6 @@ export function CategoryManagementPanel({
   categoryQuery?: string;
   listKey?: string;
 }) {
-  const parentCategories = categories
-    .filter(
-      (category) =>
-        (category.category_type === "product" ||
-          category.category_type === "material") &&
-        category.parent_id === null,
-    )
-    .sort((left, right) => left.name.localeCompare(right.name, "bg"));
 
   return (
     <article className={adminPanelClass} key={listKey}>
@@ -83,37 +76,7 @@ export function CategoryManagementPanel({
                 className={adminFieldClass}
               />
             </label>
-            <label className="text-sm font-medium text-boutique-ink">
-              Тип категория
-              <select
-                name={adminFormFields.category.type}
-                required
-                defaultValue="product"
-                className={adminFieldClass}
-              >
-                <option value="product">Продуктова категория</option>
-                <option value="occasion">Повод</option>
-                <option value="material">Заготовки и материали</option>
-              </select>
-            </label>
-            <label className="text-sm font-medium text-boutique-ink">
-              Основна категория
-              <select
-                name={adminFormFields.category.parentId}
-                defaultValue=""
-                className={adminFieldClass}
-              >
-                <option value="">Няма — основна категория</option>
-                {parentCategories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              <span className="mt-1 block text-xs font-normal text-boutique-muted">
-                Използва се само за продуктови подкатегории.
-              </span>
-            </label>
+            <CategoryHierarchyFields categories={categories} initialType={initialCategoryType} />
             <label className="text-sm font-medium text-boutique-ink md:col-span-2 xl:col-span-4">
               Кратък текст за картата
               <textarea

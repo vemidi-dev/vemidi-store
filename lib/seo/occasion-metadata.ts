@@ -58,7 +58,8 @@ export function buildOccasionPageMetadata({
   productCategorySlugs,
   faceted = false,
 }: BuildOccasionMetadataInput): Metadata {
-  const heroImage = resolveCategoryCoverImage(occasion);
+  const parent = categories.find(category => category.id === occasion.parent_id);
+  const heroImage = resolveCategoryCoverImage(occasion, parent);
   const title = resolveCategoryMetaTitle(occasion);
   const description = buildOccasionMetaDescription(occasion);
   const ogTitle = resolveCategoryOgTitle(occasion, title);

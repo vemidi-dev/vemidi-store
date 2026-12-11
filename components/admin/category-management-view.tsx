@@ -1,6 +1,7 @@
 import {
   deleteCategory,
 } from "@/app/admin/actions";
+import { CategoryHierarchyFields } from "@/components/admin/category-hierarchy-fields";
 import { AdminConfirmForm } from "@/components/admin/admin-confirm-form";
 import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { CategoryContentSeoFields } from "@/components/admin/category-content-seo-fields";
@@ -276,42 +277,13 @@ export function CategoryManagementView({
                 className={adminFieldClass}
               />
             </label>
-            <label className="text-sm font-medium text-boutique-ink">
-              Тип
-              <select
-                name={adminFormFields.category.type}
-                defaultValue={editingCategory.category_type}
-                className={adminFieldClass}
-              >
-                <option value="product">Продуктова категория</option>
-                <option value="occasion">Повод</option>
-                <option value="material">Заготовки и материали</option>
-              </select>
-            </label>
-            <label className="text-sm font-medium text-boutique-ink">
-              Основна категория
-              <select
-                name={adminFormFields.category.parentId}
-                defaultValue={editingCategory.parent_id ?? ""}
-                className={adminFieldClass}
-              >
-                <option value="">Няма — основна категория</option>
-                {categories
-                  .filter(
-                    (entry) =>
-                      (entry.category_type === "product" ||
-                        entry.category_type === "material") &&
-                      entry.parent_id === null &&
-                      entry.id !== editingCategory.id,
-                  )
-                  .sort((left, right) => left.name.localeCompare(right.name, "bg"))
-                  .map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <CategoryHierarchyFields
+              key={editingCategory.id}
+              categories={categories}
+              initialType={editingCategory.category_type}
+              initialParentId={editingCategory.parent_id}
+              excludeId={editingCategory.id}
+            />
             <label className="text-sm font-medium text-boutique-ink md:col-span-3">
               Кратък текст за картата
               <textarea

@@ -153,11 +153,14 @@ export function buildProductBreadcrumbItems(
 }
 
 export function buildOccasionBreadcrumbItems(
-  occasion: Pick<StorefrontCategory, "name" | "slug">,
+  occasion: Pick<StorefrontCategory, "name" | "slug"> & Partial<Pick<StorefrontCategory, "parent_id">>,
+  categories: StorefrontCategory[] = [],
 ): BreadcrumbItem[] {
+  const parent = categories.find(category => category.id === occasion.parent_id);
   return dedupeBreadcrumbItems([
     buildHomeBreadcrumb(),
     { name: "По повод", path: OCCASION_INDEX_PATH },
+    ...(parent ? [{ name: parent.name, path: getOccasionPath(parent.slug) }] : []),
     { name: occasion.name, path: getOccasionPath(occasion.slug) },
   ]);
 }

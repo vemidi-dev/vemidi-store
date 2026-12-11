@@ -12,6 +12,7 @@ import {
   getSiteMediaMap,
   resolveSiteMediaFromMap,
 } from "@/lib/content/site-media";
+import { getCategoryFamilySlugs, getCategoryProductCount, getTopLevelCategories } from "@/lib/category-hierarchy";
 import type { ShopCategory } from "@/lib/shop-categories";
 import { toShowcaseCategory } from "@/lib/storefront/mappers";
 import { getStorefrontCatalog } from "@/lib/storefront/repository";
@@ -79,27 +80,16 @@ export default async function OccasionsPage() {
     getSiteMediaMap(),
   ]);
   const heroImage = resolveSiteMediaFromMap(siteMediaMap, "occasions.hero");
-  const counts = new Map<string, number>();
-
-  products.forEach((product) => {
-    product.categorySlugs.forEach((slug) => {
-      counts.set(slug, (counts.get(slug) ?? 0) + 1);
-    });
-  });
-
-  const occasions = filterStorefrontVisibleCategories(categories)
-    .filter((category) => category.category_type === "occasion")
-    .sort(
-      (left, right) =>
-        left.home_sort_order - right.home_sort_order ||
-        left.name.localeCompare(right.name, "bg"),
-    )
-    .map(
-      (category): OccasionWithCount => ({
-        ...toShowcaseCategory(category),
-        productCount: counts.get(category.slug) ?? 0,
-      }),
-    );
+  const visibleCategories = filterStorefrontVisibleCategories(categories);
+  const productCategorySlugs = products.map(product => product.categorySlugs);
+  const occasions = getTopLevelCategories(visibleCategories, "occasion").map(
+    (category): OccasionWithCount => ({
+      ...toShowcaseCategory(category),
+      productCount: getCategoryProductCount(
+        productCategorySlugs, getCategoryFamilySlugs(visibleCategories, category),
+      ),
+    }),
+  );
 
   return (
     <div>

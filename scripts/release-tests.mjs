@@ -35,6 +35,7 @@ const releaseTestGroups = [
       "tests/cart-quantity-price-tiers.test.ts",
       "tests/product-promotion-quantity-tiers.test.ts",
       "tests/product-prepared-variants.test.ts",
+      "tests/product-quantity-only.test.ts",
       "tests/cart-storage.test.ts",
       "tests/cart-line-summary.test.ts",
       "tests/cart-upsell-quantity-sync.test.ts",
@@ -111,6 +112,10 @@ const releaseTestGroups = [
   {
     label: "SEO & routes",
     files: [
+      "tests/occasion-category-hierarchy.test.ts",
+      "tests/catalog-context-filters.test.ts",
+      "tests/occasion-metadata.test.ts",
+      "tests/breadcrumb-schema.test.ts",
       "tests/info-page-metadata.test.ts",
       "tests/robots-config.test.ts",
       "tests/canonical-produkti-route.test.ts",

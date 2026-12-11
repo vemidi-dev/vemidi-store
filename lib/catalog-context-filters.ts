@@ -31,16 +31,20 @@ export function getOccasionFilterOptions(
   categories: StorefrontCategory[],
   products: StorefrontProduct[],
 ): ContextFilterOption[] {
-  return filterStorefrontVisibleCategories(categories)
-    .filter((category) => category.category_type === "occasion")
-    .map((category) => ({
-      value: category.slug,
-      label: category.name,
-      count: products.filter((product) =>
-        product.categorySlugs.includes(category.slug),
-      ).length,
-    }))
-    .filter((option) => option.count > 0)
+  const visibleCategories = filterStorefrontVisibleCategories(categories);
+  return visibleCategories
+    .filter(category => category.category_type === "occasion")
+    .map(category => {
+      const familySlugs = new Set(getCategoryFamilySlugs(visibleCategories, category));
+      return {
+        value: category.slug,
+        label: getCategoryDisplayLabel(visibleCategories, category),
+        count: products.filter(product =>
+          product.categorySlugs.some(slug => familySlugs.has(slug)),
+        ).length,
+      };
+    })
+    .filter(option => option.count > 0)
     .sort((left, right) => left.label.localeCompare(right.label, "bg"));
 }
 
@@ -70,14 +74,16 @@ export function filterProductsByOccasion(
   products: StorefrontProduct[],
   occasionSlug: string,
   options: ContextFilterOption[],
+  categories: StorefrontCategory[] = [],
 ): StorefrontProduct[] {
   if (!occasionSlug || !options.some((option) => option.value === occasionSlug)) {
     return products;
   }
 
-  return products.filter((product) =>
-    product.categorySlugs.includes(occasionSlug),
-  );
+  const visibleCategories = filterStorefrontVisibleCategories(categories);
+  const occasion = visibleCategories.find(category => category.category_type === "occasion" && category.slug === occasionSlug);
+  const familySlugs = new Set(occasion ? getCategoryFamilySlugs(visibleCategories, occasion) : [occasionSlug]);
+  return products.filter(product => product.categorySlugs.some(slug => familySlugs.has(slug)));
 }
 
 export function filterProductsByProductCategory(

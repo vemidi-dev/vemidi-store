@@ -37,19 +37,17 @@ export function buildProductCategoryNavItems(
 export function buildOccasionCategoryNavItems(
   categories: StorefrontCategory[],
 ): HeaderNavDropdownItem[] {
-  return filterStorefrontVisibleCategories(categories)
-    .filter((category) => category.category_type === "occasion")
-    .sort(
-      (left, right) =>
-        left.home_sort_order - right.home_sort_order ||
-        left.name.localeCompare(right.name, "bg"),
-    )
-    .map((category) => ({
-      id: category.id,
-      name: category.name,
-      href: getOccasionPath(category.slug),
-      isChild: false,
-    }));
+  return sortCategoriesForDisplay(
+    filterStorefrontVisibleCategories(categories).filter(
+      (category) => category.category_type === "occasion",
+    ),
+  ).map((category) => ({
+    id: category.id,
+    name: category.name,
+    href: getOccasionPath(category.slug),
+    isChild: category.parent_id !== null,
+    parentId: category.parent_id,
+  }));
 }
 
 export function buildMaterialCategoryNavItems(

@@ -1,4 +1,4 @@
-import { getCategoryProductCount } from "@/lib/category-hierarchy";
+import { getCategoryFamilySlugs, getCategoryProductCount } from "@/lib/category-hierarchy";
 import {
   buildCategoryVisibilityIndex,
   isCategoryStorefrontVisible,
@@ -18,7 +18,7 @@ export function isOccasionIndexable(
     return false;
   }
 
-  return getCategoryProductCount(productCategorySlugs, [occasion.slug]) > 0;
+  return getCategoryProductCount(productCategorySlugs, getCategoryFamilySlugs(categories, occasion)) > 0;
 }
 
 export function filterIndexableOccasions(

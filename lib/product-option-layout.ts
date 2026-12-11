@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/catalog";
-import type { ProductOptionGroup, ProductOptionValue } from "@/lib/product-options";
+import { isChoiceOptionGroup, type ProductOptionGroup, type ProductOptionValue } from "@/lib/product-options";
 
 export function productHasMaterialOptionValues(groups: ProductOptionGroup[]): boolean {
   return groups.some((group) =>
@@ -28,4 +28,25 @@ export function shouldUseMaterialOptionCards(
 
 export function optionValueSupportsMaterialCard(value: ProductOptionValue): boolean {
   return Boolean(value.material);
+}
+
+/** Batch choices are useful only when a stocked product can be configured. */
+export function productUsesPreparedVariants(
+  product: Pick<Product,
+    "fulfillmentType" | "allowQuantitySelector" | "optionGroups" |
+    "colorFields" | "personalizationFields" | "customizable"
+  >,
+): boolean {
+  const hasOptionChoices = product.optionGroups?.some(group =>
+    group.isActive &&
+    (!isChoiceOptionGroup(group) || group.values.some(value => value.isActive)),
+  );
+  const hasColorChoices = product.colorFields?.some(field => field.options.length > 0);
+  const hasPersonalization = Boolean(product.customizable || product.personalizationFields?.length);
+
+  return Boolean(
+    product.allowQuantitySelector &&
+    product.fulfillmentType === "stocked" &&
+    (hasOptionChoices || hasColorChoices || hasPersonalization),
+  );
 }

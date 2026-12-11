@@ -37,7 +37,7 @@ import {
 } from "@/lib/product-color-quantities";
 import type { ColorQuantitiesByOptionId } from "@/lib/product-color-quantities";
 import { formatPriceDelta } from "@/lib/product-option-pricing";
-import { shouldUseMaterialOptionCards } from "@/lib/product-option-layout";
+import { productUsesPreparedVariants, shouldUseMaterialOptionCards } from "@/lib/product-option-layout";
 import {
   hasQuantityPriceTiers,
   resolveCartLineUnitPrice,
@@ -254,12 +254,10 @@ export function ProductDetailAddToCart({
       ? null
       : Math.max(0, productStockLimit - currentProductQuantityInCart);
   const showQuantitySelector = Boolean(product.allowQuantitySelector);
-  const usePreparedVariants =
-    showQuantitySelector && product.fulfillmentType === "stocked";
-  const preparedQuantityTotal = preparedVariants.reduce(
-    (total, variant) => total + variant.quantity,
-    0,
-  );
+  const usePreparedVariants = productUsesPreparedVariants(product);
+  const preparedQuantityTotal = usePreparedVariants
+    ? preparedVariants.reduce((total, variant) => total + variant.quantity, 0)
+    : 0;
   const remainingStockForSelection =
     usePreparedVariants && remainingStock !== null
       ? Math.max(0, remainingStock - preparedQuantityTotal)
@@ -292,7 +290,7 @@ export function ProductDetailAddToCart({
 
   useEffect(() => {
     setPreparedVariants([]);
-  }, [product.id]);
+  }, [product.id, usePreparedVariants]);
 
   useEffect(() => {
     if (!cartReady) {

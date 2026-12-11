@@ -179,7 +179,7 @@ export default async function CategoriesPage() {
     .map((category) => categoryWithCountById.get(category.id))
     .filter((category): category is CategoryWithCount => Boolean(category));
   const occasionCategories = withCounts.filter(
-    (category) => category.categoryType === "occasion",
+    (category) => category.categoryType === "occasion" && category.parentId === null,
   );
 
   return (
