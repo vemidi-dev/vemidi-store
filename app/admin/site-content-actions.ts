@@ -42,7 +42,7 @@ export async function updateSiteContent(formData: FormData) {
     );
   }
 
-  const updates = (fields ?? []).map((field) => ({
+  const updates = (fields ?? []).filter(field => !String(field.key).startsWith("announcements.")).map((field) => ({
     key: String(field.key),
     value: String(formData.get(`content:${field.key}`) ?? "")
       .trim()

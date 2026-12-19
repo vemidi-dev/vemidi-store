@@ -15,6 +15,7 @@ const managementTabs: Array<{ tab: AdminTab; label: string }> = [
   { tab: "faq", label: "Въпроси и отговори" },
   { tab: "subscribers", label: "Абонаменти" },
   { tab: "content", label: "Текстове" },
+  { tab: "announcements", label: "Съобщения" },
 ];
 
 function AdminTabLink({

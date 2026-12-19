@@ -1,3 +1,4 @@
+import type { AnnouncementAcceptance } from "@/lib/announcements/model";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getProductPath } from "@/lib/product-url";
@@ -139,6 +140,7 @@ export type OrderRow = {
   payment_method: string | null;
   note: string | null;
   raw_payload: {
+    announcementAcceptance?: AnnouncementAcceptance;
     source?: string;
     order?: {
       items?: unknown[];

@@ -1,5 +1,7 @@
 "use server";
 
+import { announcementSettingsKey } from "@/lib/announcements/server";
+
 import { revalidatePath } from "next/cache";
 
 import type { OrderRow } from "@/lib/admin/orders";
@@ -34,6 +36,7 @@ import { verifyCheckoutCustomerPhotos } from "@/lib/customer-photos/checkout";
 export type CheckoutActionState = {
   ok: boolean;
   message: string;
+  announcementChanged?: boolean;
   fieldErrors?: Partial<
     Record<"customer_name" | "customer_phone" | "customer_email", string>
   >;
@@ -412,7 +415,15 @@ export async function createStoreOrder(
     rpcPayload.p_coupon_code = couponCode;
   }
 
-  const { data, error } = await supabase.rpc("create_store_order", rpcPayload);
+  const result = await supabase.rpc("create_store_order_with_announcement", {
+    ...rpcPayload,
+    p_announcement_revision: text(formData,"announcement_revision",36) || null,
+    p_announcement_key: announcementSettingsKey(),
+  });
+  const {data,error} = result;
+  if (error?.message.includes("announcement_acceptance_required")) {
+    return {ok:false,message:"Прегледайте актуалното съобщение за срока и го потвърдете преди поръчка. Въведените данни са запазени.",announcementChanged:true};
+  }
 
   if (error) {
     console.error("Store checkout RPC failed", {

@@ -79,6 +79,8 @@ const releaseTestGroups = [
   {
     label: "Checkout & orders",
     files: [
+      "tests/announcements.test.ts",
+      "tests/order-email.test.ts",
       "tests/checkout-edge-cases.test.ts",
       "tests/checkout-personalization-restore.test.ts",
       "tests/customer-photos.test.ts",

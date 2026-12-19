@@ -1,3 +1,4 @@
+import { getOrderAnnouncement } from "@/lib/announcements/model";
 import {
   formatOrderDate,
   formatOrderPrice,
@@ -105,6 +106,8 @@ function renderDetailsRows(order: OrderRow) {
     ["Адрес / детайли", order.delivery_details],
     ["Плащане", getPaymentMethodLabel(order.payment_method)],
     ["Бележка", order.note],
+    ["Приет срок за поръчката", getOrderAnnouncement(order.raw_payload)?.text ?? null],
+    ["Потвърден на", getOrderAnnouncement(order.raw_payload)?.acceptedAt ? formatOrderDate(getOrderAnnouncement(order.raw_payload)!.acceptedAt) : null],
   ];
 
   return rows

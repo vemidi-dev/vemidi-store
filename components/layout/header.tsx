@@ -24,7 +24,7 @@ export async function Header() {
   const materialCategoryItems = buildMaterialCategoryNavItems(categories);
 
   return (
-    <div className="sticky top-0 z-50 shadow-[0_1px_0_rgb(44_40_37_/0.05)]">
+    <div className="relative">
       <header className="border-b border-boutique-line/70 bg-white/95 backdrop-blur-sm">
       <PageContainer className="max-w-[90rem]">
         <div className="flex items-center justify-between gap-2 py-3.5 sm:gap-6">

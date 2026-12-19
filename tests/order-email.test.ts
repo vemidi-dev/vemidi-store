@@ -192,3 +192,12 @@ test("buildCustomerOrderEmail includes confirmation copy", () => {
   assert.match(email.html, /Доставката се заплаща отделно при куриера/);
   assert.match(email.html, /\/withdrawal/);
 });
+
+test("order emails preserve and escape the accepted announcement snapshot", () => {
+ const order = {...baseOrder,raw_payload:{announcementAcceptance:{revision:"r1",text:'Срок <script>alert(1)</script> & пауза',acceptedAt:'2026-12-20T08:00:00Z'}}};
+ for (const email of [buildCustomerOrderEmail(order),buildAdminOrderEmail(order,'https://example.com/admin')]) {
+  assert.match(email.html,/Приет срок за поръчката/);
+  assert.match(email.html,/&lt;script&gt;/);
+  assert.doesNotMatch(email.html,/<script>/);
+ }
+});

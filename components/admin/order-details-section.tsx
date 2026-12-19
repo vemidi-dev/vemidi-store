@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getOrderAnnouncement } from "@/lib/announcements/model";
 
 import {
   formatOrderDate,
@@ -41,6 +42,7 @@ export function OrderDetailsSection({
   const storeItems = parseStoreOrderItems(order);
   const itemCount = getOrderItemCount(order);
   const personalizationSummary = getOrderPersonalizationSummary(order);
+  const noticeAcceptance = getOrderAnnouncement(order.raw_payload);
   const couponSummary = extractOrderCouponSummary(order.raw_payload);
 
   return (
@@ -272,6 +274,7 @@ export function OrderDetailsSection({
         </section>
       ) : null}
 
+      {noticeAcceptance ? <section className="rounded-xl border border-boutique-sage-deep/30 bg-boutique-sage/10 p-4"><h4 className="font-semibold">Потвърден срок за поръчката</h4><p className="mt-2 whitespace-pre-wrap break-words">{noticeAcceptance.text}</p><p className="mt-2 text-xs text-boutique-muted">Потвърден на {formatOrderDate(noticeAcceptance.acceptedAt)} · версия {noticeAcceptance.revision}</p></section> : null}
       {order.note ? (
         <section>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-boutique-muted">

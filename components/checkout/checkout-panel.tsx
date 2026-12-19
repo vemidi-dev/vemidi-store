@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useAnnouncement } from "@/components/announcements/announcement-provider";
+import { AnnouncementOrderNotice } from "@/components/announcements/announcement-order-notice";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { flushSync, useFormStatus } from "react-dom";
@@ -64,6 +66,11 @@ function SubmitOrderButton({
 
 export function CheckoutPanel({ content }: { content: CheckoutPageContent }) {
   const { lines, subtotal, clear } = useCart();
+  const notice = useAnnouncement();
+  const refreshNotice = notice.refresh;
+  const [acceptedNotice, setAcceptedNotice] = useState("");
+  const noticeBlocked = notice.loading || notice.error || Boolean(notice.announcement?.requireAcceptance && acceptedNotice !== notice.announcement.revision);
+
   const couponSubtotals = getCartCouponSubtotals(lines);
   const router = useRouter();
   const landingReturnUrl = resolveCheckoutLandingReturnUrl(lines);
@@ -72,6 +79,7 @@ export function CheckoutPanel({ content }: { content: CheckoutPageContent }) {
     : null;
   const [state, formAction] = useActionState(createStoreOrder, initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => { if(state.announcementChanged) void refreshNotice(); },[state,refreshNotice]);
   const [idempotencyKey, setIdempotencyKey] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -538,10 +546,11 @@ export function CheckoutPanel({ content }: { content: CheckoutPageContent }) {
             <p className="mt-2 text-xs leading-relaxed text-boutique-muted">
               {content["checkout.delivery_price_note"]}
             </p>
+            <AnnouncementOrderNotice acceptedRevision={acceptedNotice} onAccept={setAcceptedNotice}/>
             <SubmitOrderButton
               ready={Boolean(idempotencyKey)}
               label={content["checkout.submit_button"]}
-              blocked={Boolean(couponError)}
+              blocked={Boolean(couponError) || noticeBlocked}
             />
             {landingReturnLinkProps ? (
               <a

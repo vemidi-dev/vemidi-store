@@ -32,6 +32,7 @@ export function normalizeAdminTab(value: string): AdminTab {
     value === "subscribers" ||
     value === "content" ||
     value === "faq" ||
+    value === "announcements" ||
     value === "seo"
   ) {
     return value;

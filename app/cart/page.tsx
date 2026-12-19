@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { AnnouncementOrderNotice } from "@/components/announcements/announcement-order-notice";
+import { PageContainer } from "@/components/layout/page-container";
+
 import { CartPanel } from "@/components/cart/cart-panel";
 import { PageHero } from "@/components/ui/page-hero";
 import { getSiteContent } from "@/lib/content/site-content";
@@ -20,6 +23,7 @@ export default async function CartPage() {
         description={content["cart.hero_description"]}
         compact
       />
+      <PageContainer><AnnouncementOrderNotice/></PageContainer>
       <CartPanel
         content={{
           "cart.empty_title": content["cart.empty_title"],

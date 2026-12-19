@@ -17,7 +17,8 @@ export type AdminTab =
   | "subscribers"
   | "content"
   | "faq"
-  | "seo";
+  | "seo"
+  | "announcements";
 
 export type SubscriptionTopic = "blog" | "products" | "events";
 

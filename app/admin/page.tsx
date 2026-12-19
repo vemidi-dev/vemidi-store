@@ -4,6 +4,10 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
+import { AnnouncementPanel } from "@/components/admin/announcement-panel";
+import { announcementSettingsKey } from "@/lib/announcements/server";
+import { parseAnnouncement, emptyAnnouncement, type Announcement } from "@/lib/announcements/model";
+
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminNotices } from "@/components/admin/admin-notices";
 import { CategoryManagementPanel } from "@/components/admin/category-management-panel";
@@ -140,6 +144,20 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   }
   if (!isAdmin) {
     redirectToAdminLogin("Този профил няма админ права.");
+  }
+
+  if (activeTab === "announcements") {
+    const key = announcementSettingsKey();
+    const [current, archives] = await Promise.all([
+      supabase.from("site_content").select("value").eq("key",key).maybeSingle(),
+      supabase.from("site_content").select("value").like("key",key+".history.%").order("updated_at",{ascending:false}).limit(20),
+    ]);
+    let initial = {...emptyAnnouncement};
+    let loadError = current.error?.message || archives.error?.message;
+    const history:Announcement[] = [];
+    try {initial=parseAnnouncement(current.data?.value);} catch {loadError="Невалидни настройки на съобщението.";}
+    for (const row of archives.data ?? []) {try {history.push(parseAnnouncement(row.value));} catch { /* Skip malformed history only. */ }}
+    return <section className="pb-24 pt-10"><PageContainer><div className="mx-auto max-w-6xl space-y-8"><AdminHeader activeTab={activeTab}/><AnnouncementPanel initial={initial} history={history} preview={key.endsWith("preview")} error={loadError}/></div></PageContainer></section>;
   }
 
   if (activeTab === "faq") {
@@ -299,7 +317,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             ) : null}
             <SiteContentManagementPanel
               fields={
-                (siteContentResult.data ?? []) as import("@/lib/content/site-content").SiteContentRow[]
+                (siteContentResult.data ?? []).filter(row => !String(row.key).startsWith("announcements.")) as import("@/lib/content/site-content").SiteContentRow[]
               }
               error={siteContentResult.error?.message ?? null}
             />
