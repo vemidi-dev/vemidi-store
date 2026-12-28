@@ -33,10 +33,12 @@ function valueOrDash(value: string | null | undefined) {
 }
 
 export function OrderDetailsSection({
+  privateNote,
   order,
   notificationSummary,
 }: {
   order: OrderRow;
+  privateNote: React.ReactNode;
   notificationSummary?: OrderNotificationSummary;
 }) {
   const storeItems = parseStoreOrderItems(order);
@@ -69,6 +71,8 @@ export function OrderDetailsSection({
           ))}
         </dl>
       </section>
+
+      {privateNote}
 
       {couponSummary ? (
         <section>
@@ -278,7 +282,7 @@ export function OrderDetailsSection({
       {order.note ? (
         <section>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-boutique-muted">
-            Бележка
+            Бележка от клиента
           </h4>
           <p className="mt-2 whitespace-pre-wrap break-words text-boutique-ink">{order.note}</p>
         </section>

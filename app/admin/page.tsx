@@ -55,6 +55,7 @@ import { createClient } from "@/lib/supabase/server";
 import { buildOrderNotificationSummaries } from "@/lib/admin/order-notifications";
 import type { OrderNotificationSummary } from "@/lib/admin/order-notifications";
 import { loadOrdersPage, parseOrdersQuery } from "@/lib/admin/orders";
+import { orderNoteLoadError } from "@/lib/admin/order-note";
 import type { CategoryRow, ProductRow } from "@/lib/admin/types";
 import { loadWithdrawalsPage, parseWithdrawalsQuery } from "@/lib/admin/withdrawals";
 import { loadOrderNotificationDeliveries } from "@/lib/orders/order-notification-outbox";
@@ -405,6 +406,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
   if (activeTab === "orders") {
     const ordersResult = await loadOrdersPage(supabase, ordersQuery);
+    if (ordersResult.orders.length) {
+      const { data, error: notesError } = await supabase
+        .from("order_admin_notes")
+        .select("order_id, body")
+        .eq("admin_id", user.id)
+        .in("order_id", ordersResult.orders.map((order) => order.id));
+      const notes = new Map(data?.map((row) => [row.order_id, row.body]));
+      for (const order of ordersResult.orders) {
+        order.privateNote = notesError ? null : notes.get(order.id) ?? "";
+        if (notesError) order.privateNoteError = orderNoteLoadError(notesError.code);
+      }
+    }
     let notificationSummaries: Record<string, OrderNotificationSummary> = {};
 
     try {

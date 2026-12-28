@@ -116,6 +116,8 @@ export type StoreOrderItem = {
 };
 
 export type OrderRow = {
+  privateNote?: string | null;
+  privateNoteError?: string;
   id: string;
   created_at: string | null;
   status: string | null;

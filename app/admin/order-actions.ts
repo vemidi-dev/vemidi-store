@@ -12,6 +12,7 @@ import {
 import { checkIsAdmin } from "@/lib/supabase/admin-auth";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/is-uuid";
+import { parseOrderNote } from "@/lib/admin/order-note";
 
 function redirectToOrders(
   kind: "success" | "error",
@@ -121,4 +122,25 @@ export async function deleteOrder(formData: FormData) {
 
   revalidatePath("/admin");
   redirect(`/admin?tab=orders&success=${encodeURIComponent("Поръчката е изтрита.")}`);
+}
+
+export async function saveOrderNote(id: string, value: string) {
+  const note = parseOrderNote(id, value);
+  if (!note) return { error: "Проверете поръчката и дължината на коментара." };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: "Няма връзка с базата. Опитайте отново." };
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await checkIsAdmin(supabase, user.id)).isAdmin) {
+    return { error: "Влезте отново като администратор в друг прозорец и повторете записа." };
+  }
+
+  const notes = supabase.from("order_admin_notes");
+  const { error } = note.body
+    ? await notes.upsert({ ...note, admin_id: user.id }, { onConflict: "order_id,admin_id" })
+    : await notes.delete().eq("order_id", note.order_id).eq("admin_id", user.id);
+
+  if (error) return { error: "Коментарът не е запазен. Опитайте отново." };
+  revalidatePath("/admin");
+  return { body: note.body };
 }

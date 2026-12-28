@@ -1,5 +1,7 @@
 # Supabase Migration Order
 
+For private admin comments, run `supabase/order_admin_notes.sql` once after `orders` and `admin_auth.sql` are in place. Apply in each distinct Supabase database.
+
 Apply the SQL files in this order for a new environment:
 
 1. `supabase/products_table.sql`

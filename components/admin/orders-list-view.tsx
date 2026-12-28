@@ -3,6 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 
 import { OrderDetailsSection } from "@/components/admin/order-details-section";
+import { useOrderNotes } from "@/components/admin/order-note";
 import { OrderDeleteForm } from "@/components/admin/order-delete-form";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { OrdersExportPanel } from "@/components/admin/orders-export-panel";
@@ -56,6 +57,7 @@ export function OrdersListView({
   notificationSummaries = {},
 }: OrdersListViewProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const renderNote = useOrderNotes();
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const pageOrderIds = useMemo(() => orders.map((order) => order.id), [orders]);
   const allVisibleSelected =
@@ -209,6 +211,7 @@ export function OrdersListView({
                 </summary>
                 <div className="mt-3">
                   <OrderDetailsSection
+                    privateNote={renderNote(order)}
                     order={order}
                     notificationSummary={notificationSummaries[order.id]}
                   />
@@ -376,6 +379,7 @@ export function OrdersListView({
                       <td colSpan={13} className="p-4">
                         <div className="rounded-lg border border-boutique-line bg-white p-5 text-left">
                         <OrderDetailsSection
+                          privateNote={renderNote(order)}
                           order={order}
                           notificationSummary={notificationSummaries[order.id]}
                         />
