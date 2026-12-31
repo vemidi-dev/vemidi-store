@@ -1,4 +1,7 @@
 import { OrdersListView } from "@/components/admin/orders-list-view";
+import { WaybillCalculator } from "./waybill-calculator";
+import { PrintSample } from "./waybill-paper";
+import { WaybillSettings } from "./waybill-panel";
 import {
   buildOrdersListHref,
   getOrderCounts,
@@ -38,8 +41,11 @@ export function OrdersPanel({
               Поръчките от магазина и лендинг страницата се зареждат от общата Supabase база.
             </p>
           </div>
+          <WaybillSettings />
         </div>
 
+        <PrintSample />
+        {process.env.VERCEL_ENV === "preview" && <WaybillCalculator />}
         <form className="mt-6 grid gap-3 xl:grid-cols-4">
           <input type="hidden" name="tab" value="orders" />
           <label className="text-sm font-medium text-boutique-ink">

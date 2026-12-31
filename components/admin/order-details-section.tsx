@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WaybillPanel } from "./waybill-panel";
 import { getOrderAnnouncement } from "@/lib/announcements/model";
 
 import {
@@ -266,6 +267,8 @@ export function OrderDetailsSection({
           ))}
         </dl>
       </section>
+
+      <WaybillPanel order={order} />
 
       {shouldShowOrderPersonalizationSummary(storeItems.length, personalizationSummary) ? (
         <section>

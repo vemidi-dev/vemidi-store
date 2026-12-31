@@ -87,6 +87,7 @@ const releaseTestGroups = [
       "tests/order-confirmation.test.ts",
       "tests/order-item-display.test.ts",
       "tests/order-note.test.ts",
+      "tests/waybill.test.ts",
     ],
   },
   {
